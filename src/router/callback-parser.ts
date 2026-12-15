@@ -13,6 +13,7 @@ export type CallbackAction =
   | { kind: "context" }
   | { kind: "compact" }
   | { kind: "compact-usage" }
+  | { kind: "compact-context" }
   | { kind: "fork" }
   | { kind: "rewind" }
   | { kind: "setdefault" }
@@ -51,6 +52,7 @@ export function parseCallbackAction(data: string): CallbackAction | null {
   if (data === "action:context") return { kind: "context" };
   if (data === "action:compact") return { kind: "compact" };
   if (data === "action:compact:usage") return { kind: "compact-usage" };
+  if (data === "action:compact:context") return { kind: "compact-context" };
   if (data === "action:fork") return { kind: "fork" };
   if (data === "action:rewind") return { kind: "rewind" };
   if (data === "action:setdefault") return { kind: "setdefault" };
@@ -80,6 +82,7 @@ export function serializeCallbackData(action: CallbackAction): string {
     case "context": return "action:context";
     case "compact": return "action:compact";
     case "compact-usage": return "action:compact:usage";
+    case "compact-context": return "action:compact:context";
     case "fork": return "action:fork";
     case "rewind": return "action:rewind";
     case "setdefault": return "action:setdefault";

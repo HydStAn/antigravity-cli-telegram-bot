@@ -74,6 +74,9 @@ export async function handleCallback(context: AppContext, callback: TelegramCall
     case "compact-usage":
       enqueueJob(context, chatId, { kind: "compact", followUp: "usage" });
       return;
+    case "compact-context":
+      enqueueJob(context, chatId, { kind: "compact", followUp: "context" });
+      return;
     case "fork":
       await handleForkCommand(context, chatId, "");
       return;
