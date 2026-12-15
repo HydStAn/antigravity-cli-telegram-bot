@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { JobQueue } from "../src/queue.js";
+import { JobQueue, type QueueJob } from "../src/queue.js";
+import { enqueueJob } from "../src/usecases/enqueue.js";
+import type { AppContext } from "../src/context.js";
 
 test("processes one job at a time and preserves queue order", async () => {
   const seen: string[] = []; let release!: () => void; const gate = new Promise<void>((resolve) => { release = resolve; });
@@ -10,3 +12,19 @@ test("processes one job at a time and preserves queue order", async () => {
 });
 
 test("cancels queued jobs for one chat without touching another", () => { const queue = new JobQueue(4, async () => undefined); queue.enqueue({ chatId: 1, prompt: "one" }); queue.enqueue({ chatId: 2, prompt: "two" }); queue.enqueue({ chatId: 1, prompt: "three" }); const result = queue.cancelForChat(1); assert.equal(result.removed, 1); assert.equal(queue.statusForChat(1).queued, 0); assert.equal(queue.statusForChat(2).queued, 1); });
+
+test("enqueueJob preserves followUp on queued jobs", async () => {
+  const enqueued: QueueJob[] = [];
+  const queue = new JobQueue(4, async (job) => { enqueued.push(job); });
+  const fakeContext = {
+    queue,
+    config: { telegram: { autoInterrupt: false } },
+  } as unknown as AppContext;
+
+  enqueueJob(fakeContext, 123, { kind: "compact", followUp: "usage" });
+  await new Promise((resolve) => setImmediate(resolve));
+
+  assert.equal(enqueued.length, 1);
+  assert.equal(enqueued[0]?.kind, "compact");
+  assert.equal(enqueued[0]?.followUp, "usage");
+});

@@ -4,6 +4,7 @@ export interface QueueJob {
   chatId: ChatId;
   prompt?: string;
   kind?: "prompt" | "usage" | "credits" | "context" | "compact" | "btw";
+  followUp?: "usage";
   id?: string;
   enqueuedAt?: number;
   imagePath?: string;
